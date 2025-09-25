@@ -9,9 +9,23 @@
 const http = require("http");
 const { handleReqRes } = require("./helpers/handleReqRes");
 const environment = require("./helpers/environment");
+const data = require("./lib/data");
 
 // app object= module scaffolding
 const app = {};
+
+// testing file system
+data.create(
+  "test",
+  "newFile",
+  {
+    name: "Bangladesh",
+    language: "Bangla",
+  },
+  function (err) {
+    console.log(`Error: ${err}`);
+  }
+);
 
 // configeration
 
