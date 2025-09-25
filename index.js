@@ -30,4 +30,3 @@ app.createServer = () => {
 app.handleReqRes = handleReqRes;
 // start the server
 app.createServer();
-// /^\+|\/+$/g
