@@ -7,6 +7,8 @@
 
 // Dependencies
 const http = require("http");
+const { StringDecoder } = require("string_decoder");
+const url = require("url");
 
 // app object= module scaffolding
 const app = {};
@@ -27,8 +29,34 @@ app.createServer = () => {
 // handle request/response
 
 app.handleReqRes = (req, res) => {
-  res.end("Hello something");
+  // request handling
+  // get the url and parse it
+  const parseUrl = url.parse(req.url, true);
+  const path = parseUrl.path;
+  const trimmedPath = path.replace(/^\+|\/+$/g, "");
+  const method = req.method.toLowerCase();
+  const queryStringObject = parseUrl.query;
+  const headers = req.headers;
+
+  const decoder = new StringDecoder("utf-8");
+  let realData = "";
+
+  req.on("data", (buffer) => {
+    realData += decoder.write(buffer);
+  });
+
+  req.on("end", () => {
+    realData += decoder.end();
+    console.log(realData);
+    res.end("Hello something");
+  });
+
+  //   console.log(headers);
+  //   console.log(method, queryStringObject);
+  //   console.log(trimmedPath);
+  // response handling
 };
 
 // start the server
 app.createServer();
+// /^\+|\/+$/g
