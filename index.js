@@ -15,17 +15,21 @@ const data = require("./lib/data");
 const app = {};
 
 // testing file system
-data.create(
-  "test",
-  "newFile",
-  {
-    name: "Bangladesh",
-    language: "Bangla",
-  },
-  function (err) {
-    console.log(`Error: ${err}`);
-  }
-);
+// data.create(
+//   "test",
+//   "newFile",
+//   {
+//     name: "Bangladesh",
+//     language: "Bangla",
+//   },
+//   function (err) {
+//     console.log(`Error: ${err}`);
+//   }
+// );
+
+data.read("test", "newFile", function (err, data) {
+  console.log(err, data);
+});
 
 // configeration
 
