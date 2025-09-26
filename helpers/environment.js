@@ -13,10 +13,12 @@ const environments = {};
 environments.staging = {
   port: 3000,
   envName: "staging",
+  secretKey: "abcdefgh",
 };
 environments.production = {
   port: 4000,
   envName: "production",
+  secretKey: "stuvuvwxyz",
 };
 
 // determine which environment was passed

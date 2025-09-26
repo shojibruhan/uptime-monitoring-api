@@ -6,7 +6,8 @@
  */
 
 // dependencies
-const data = require("./../../.data/users");
+const { hash } = require("../../helpers/utilities");
+const data = require("./../../lib/data");
 
 // module scaffolding
 const handler = {};
@@ -18,10 +19,6 @@ handler.userHandler = (requestProperities, callback) => {
   } else {
     callback(405);
   }
-
-  callback(200, {
-    message: "This is a User url",
-  });
 };
 
 handler._user = {};
@@ -56,7 +53,7 @@ handler._user.post = (requestProperities, callback) => {
 
   const tosAgreement =
     typeof requestProperities.body.tosAgreement === "boolean" &&
-    requestProperities.body.tosAgreement.trim().length > 0
+    requestProperities.body.tosAgreement
       ? requestProperities.body.tosAgreement
       : false;
 
@@ -68,7 +65,21 @@ handler._user.post = (requestProperities, callback) => {
           firstName,
           lastName,
           phone,
+          password: hash(password),
+          tosAgreement,
         };
+        // store the user to db
+        data.create("users", phone, userObject, (err) => {
+          if (!err) {
+            callback(200, {
+              message: "User was created Successfully",
+            });
+          } else {
+            callback(500, {
+              error: "Could not create user",
+            });
+          }
+        });
       } else {
         callback(500, {
           error: "There is an error in server.",
