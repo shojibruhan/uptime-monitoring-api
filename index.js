@@ -15,6 +15,8 @@ const data = require("./lib/data");
 const app = {};
 
 // testing file system
+
+// 1. testing CREATE operation
 // data.create(
 //   "test",
 //   "newFile",
@@ -27,8 +29,24 @@ const app = {};
 //   }
 // );
 
-data.read("test", "newFile", function (err, data) {
-  console.log(err, data);
+// 2. testing READ operation
+// data.read("test", "newFile", function (err, data) {
+//   console.log(err, data);
+// });
+
+// 3. testing UPDATE operation
+// data.updata(
+//   "test",
+//   "newFile",
+//   { name: "UPDATE", process: "CRUD" },
+//   function (err) {
+//     console.log(err);
+//   }
+// );
+// 4. testing DELETE operation
+
+data.delete("test", "newFile", function (err) {
+  console.log(err);
 });
 
 // configeration
