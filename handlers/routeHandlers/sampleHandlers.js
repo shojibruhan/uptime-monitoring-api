@@ -6,13 +6,13 @@
  */
 
 // module scaffolding
-const handle = {};
+const handler = {};
 
-handle.sampleHanlder = (requestProperities, callback) => {
+handler.sampleHanlder = (requestProperities, callback) => {
   console.log(requestProperities);
   callback(200, {
     message: "This is a sample url",
   });
 };
 
-module.exports = handle;
+module.exports = handler;

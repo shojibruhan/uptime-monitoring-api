@@ -6,9 +6,11 @@
  */
 
 const { sampleHanlder } = require("./handlers/routeHandlers/sampleHandlers");
+const { userHandler } = require("./handlers/routeHandlers/userHandler");
 
 const routes = {
   sample: sampleHanlder,
+  user: userHandler,
 };
 
 module.exports = routes;

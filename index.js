@@ -45,9 +45,9 @@ const app = {};
 // );
 // 4. testing DELETE operation
 
-data.delete("test", "newFile", function (err) {
-  console.log(err);
-});
+// data.delete("test", "newFile", function (err) {
+//   console.log(err);
+// });
 
 // configeration
 
