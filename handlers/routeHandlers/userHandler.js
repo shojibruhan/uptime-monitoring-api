@@ -115,7 +115,76 @@ handler._user.post = (requestProperities, callback) => {
     });
   }
 };
-handler._user.put = (requestProperities, callback) => {};
+handler._user.put = (requestProperities, callback) => {
+  const firstName =
+    typeof requestProperities.body.firstName === "string" &&
+    requestProperities.body.firstName.trim().length > 0
+      ? requestProperities.body.firstName
+      : false;
+
+  const lastName =
+    typeof requestProperities.body.lastName === "string" &&
+    requestProperities.body.lastName.trim().length > 0
+      ? requestProperities.body.lastName
+      : false;
+
+  const phone =
+    typeof requestProperities.body.phone === "string" &&
+    requestProperities.body.phone.trim().length === 11
+      ? requestProperities.body.phone
+      : false;
+
+  const password =
+    typeof requestProperities.body.password === "string" &&
+    requestProperities.body.password.trim().length > 0
+      ? requestProperities.body.password
+      : false;
+
+  if (phone) {
+    if (firstName || lastName || password) {
+      // lookup the user
+      data.read("users", phone, (err, uData) => {
+        const userData = { ...parseJSON(uData) };
+        if (!err && userData) {
+          if (firstName) {
+            userData.firstName = firstName;
+          }
+          if (lastName) {
+            userData.lastName = lastName;
+          }
+          if (password) {
+            userData.password = hash(password);
+          }
+
+          // update to database
+          data.updata("users", phone, userData, (err) => {
+            if (!err) {
+              callback(200, {
+                message: "User data updated successfully!",
+              });
+            } else {
+              callback(500, {
+                error: "There is a problem in server site ! ",
+              });
+            }
+          });
+        } else {
+          callback(400, {
+            error: "There is a problem in your request! ",
+          });
+        }
+      });
+    } else {
+      callback(400, {
+        error: "There is a problem in your request! ",
+      });
+    }
+  } else {
+    callback(400, {
+      error: "Invalid Phone number. Please Try again!",
+    });
+  }
+};
 handler._user.delete = (requestProperities, callback) => {};
 
 module.exports = handler;
