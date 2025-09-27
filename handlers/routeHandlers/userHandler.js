@@ -6,7 +6,7 @@
  */
 
 // dependencies
-const { hash } = require("../../helpers/utilities");
+const { hash, parseJSON } = require("../../helpers/utilities");
 const data = require("./../../lib/data");
 
 // module scaffolding
@@ -24,7 +24,30 @@ handler.userHandler = (requestProperities, callback) => {
 handler._user = {};
 
 handler._user.get = (requestProperities, callback) => {
-  callback(200);
+  // check phone number is valid or not
+  const phone =
+    typeof requestProperities.queryStringObject.phone === "string" &&
+    requestProperities.queryStringObject.phone.trim().length === 11
+      ? requestProperities.queryStringObject.phone
+      : false;
+  if (phone) {
+    // lookup the user
+    data.read("users", phone, (err, u) => {
+      const user = { ...parseJSON(u) };
+      if (!err && user) {
+        delete user.password;
+        callback(200, user);
+      } else {
+        callback(404, {
+          error: "Requested User was not found!",
+        });
+      }
+    });
+  } else {
+    callback(404, {
+      error: "Requested User was not found!",
+    });
+  }
 };
 handler._user.post = (requestProperities, callback) => {
   const firstName =
