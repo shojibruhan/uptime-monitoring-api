@@ -185,6 +185,39 @@ handler._user.put = (requestProperities, callback) => {
     });
   }
 };
-handler._user.delete = (requestProperities, callback) => {};
+handler._user.delete = (requestProperities, callback) => {
+  // check phone number is valid or not
+  const phone =
+    typeof requestProperities.queryStringObject.phone === "string" &&
+    requestProperities.queryStringObject.phone.trim().length === 11
+      ? requestProperities.queryStringObject.phone
+      : false;
+  if (phone) {
+    // lookup the user
+    data.read("users", phone, (err, userData) => {
+      if (!err && userData) {
+        data.delete("users", phone, (err) => {
+          if (!err) {
+            callback(200, {
+              message: "User was successfully deleted!",
+            });
+          } else {
+            callback(500, {
+              error: "There is a problem in Server! ",
+            });
+          }
+        });
+      } else {
+        callback(500, {
+          error: "There is a problem in Server! ",
+        });
+      }
+    });
+  } else {
+    callback(400, {
+      error: "There is a problem in your request! ",
+    });
+  }
+};
 
 module.exports = handler;
