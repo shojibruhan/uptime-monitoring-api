@@ -143,7 +143,38 @@ handler._token.put = (requestProperities, callback) => {
   }
 };
 handler._token.delete = (requestProperities, callback) => {
-  // check phone number is valid or not
+  // check id is valid or not
+  const id =
+    typeof requestProperities.queryStringObject.id === "string" &&
+    requestProperities.queryStringObject.id.trim().length === 20
+      ? requestProperities.queryStringObject.id
+      : false;
+  if (id) {
+    // lookup the user
+    data.read("tokens", id, (err, tokenData) => {
+      if (!err && tokenData) {
+        data.delete("tokens", id, (err) => {
+          if (!err) {
+            callback(200, {
+              message: "Token was successfully deleted!",
+            });
+          } else {
+            callback(500, {
+              error: "There is a problem in Server! ",
+            });
+          }
+        });
+      } else {
+        callback(500, {
+          error: "There is a problem in Server! ",
+        });
+      }
+    });
+  } else {
+    callback(400, {
+      error: "There is a problem in your request! ",
+    });
+  }
 };
 
 module.exports = handler;
