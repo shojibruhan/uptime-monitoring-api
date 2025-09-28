@@ -80,7 +80,7 @@ handler._user.post = (requestProperities, callback) => {
       ? requestProperities.body.tosAgreement
       : false;
 
-  if (firstName && lastName && phone && phone && password && tosAgreement) {
+  if (firstName && lastName && phone && password && tosAgreement) {
     // make sure user doesn't already exists
     data.read("users", phone, (err, user) => {
       if (err) {

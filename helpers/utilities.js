@@ -35,4 +35,24 @@ utilities.parseJSON = (jsonString) => {
   return output;
 };
 
+// create random string
+utilities.createRandomString = (strLength) => {
+  let length = strLength;
+  length = typeof strLength === "number" && strLength > 0 ? strLength : false;
+
+  if (length) {
+    let possibleCharecters = "abcdefghijklmnopqrstuvwxyz0123456789";
+    let output = "";
+    for (let i = 0; i <= length; i++) {
+      let randomCharecter = possibleCharecters.charAt(
+        Math.floor(Math.random() * possibleCharecters.length)
+      );
+      output += randomCharecter;
+    }
+    return output;
+  } else {
+    return false;
+  }
+};
+
 module.exports = utilities;

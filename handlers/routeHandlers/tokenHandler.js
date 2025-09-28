@@ -1,0 +1,85 @@
+/*
+ * Title: Token Handlers
+ * Description: Token Handlers
+ * Author: Shojib H. Ruhan
+ * Date: 26/09/25
+ */
+
+// dependencies
+const {
+  hash,
+  parseJSON,
+  createRandomString,
+} = require("../../helpers/utilities");
+const data = require("./../../lib/data");
+
+// module scaffolding
+const handler = {};
+
+handler.tokenHandler = (requestProperities, callback) => {
+  const acceptedMethods = ["get", "post", "put", "delete"];
+  if (acceptedMethods.indexOf(requestProperities.method) > -1) {
+    handler._token[requestProperities.method](requestProperities, callback);
+  } else {
+    callback(405);
+  }
+};
+
+handler._token = {};
+
+handler._token.get = (requestProperities, callback) => {
+  // check phone number is valid or not
+};
+handler._token.post = (requestProperities, callback) => {
+  const phone =
+    typeof requestProperities.body.phone === "string" &&
+    requestProperities.body.phone.trim().length === 11
+      ? requestProperities.body.phone
+      : false;
+
+  const password =
+    typeof requestProperities.body.password === "string" &&
+    requestProperities.body.password.trim().length > 0
+      ? requestProperities.body.password
+      : false;
+
+  if (phone && password) {
+    data.read("users", phone, (err1, userData) => {
+      let hashedPassword = hash(password);
+      if (hashedPassword === parseJSON(userData).password) {
+        let tokenId = createRandomString(20);
+        let expires = Date.now() + 60 * 60 * 1000;
+        let tokenObject = {
+          phone: phone,
+          id: tokenId,
+          expires: expires,
+        };
+
+        // store the token
+        data.create("tokens", tokenId, tokenObject, (err) => {
+          if (!err) {
+            callback(200, tokenObject);
+          } else {
+            callback(500, {
+              error: `There is a problem in Server site! ${err}`,
+            });
+          }
+        });
+      } else {
+        callback(400, {
+          error: "Password is not valid!",
+        });
+      }
+    });
+  } else {
+    callback(400, {
+      error: "There is a problem in your request!",
+    });
+  }
+};
+handler._token.put = (requestProperities, callback) => {};
+handler._token.delete = (requestProperities, callback) => {
+  // check phone number is valid or not
+};
+
+module.exports = handler;
