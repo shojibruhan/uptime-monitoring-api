@@ -177,4 +177,19 @@ handler._token.delete = (requestProperities, callback) => {
   }
 };
 
+handler._token.varify = (id, phone, callback) => {
+  data.read("tokens", id, (err, tokenData) => {
+    if (!err && tokenData) {
+      let token = parseJSON(tokenData);
+      if (token.phone === phone && token.expires > Date.now()) {
+        callback(true);
+      } else {
+        callback(false);
+      }
+    } else {
+      callback(false);
+    }
+  });
+};
+
 module.exports = handler;

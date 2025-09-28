@@ -8,6 +8,7 @@
 // dependencies
 const { hash, parseJSON } = require("../../helpers/utilities");
 const data = require("./../../lib/data");
+const tokenHandler = require("./tokenHandler");
 
 // module scaffolding
 const handler = {};
@@ -25,24 +26,39 @@ handler._user = {};
 
 handler._user.get = (requestProperities, callback) => {
   // check phone number is valid or not
+
   const phone =
     typeof requestProperities.queryStringObject.phone === "string" &&
     requestProperities.queryStringObject.phone.trim().length === 11
       ? requestProperities.queryStringObject.phone
       : false;
   if (phone) {
-    // lookup the user
-    data.read("users", phone, (err, u) => {
-      const user = { ...parseJSON(u) };
-      if (!err && user) {
-        delete user.password;
-        callback(200, user);
+    // varify token
+    const token =
+      typeof requestProperities.headers.token === "string"
+        ? requestProperities.headers.token
+        : false;
+
+    tokenHandler._token.varify(token, phone, (tokenId) => {
+      if (tokenId) {
+        data.read("users", phone, (err, u) => {
+          const user = { ...parseJSON(u) };
+          if (!err && user) {
+            delete user.password;
+            callback(200, user);
+          } else {
+            callback(404, {
+              error: "Requested User was not found!",
+            });
+          }
+        });
       } else {
-        callback(404, {
-          error: "Requested User was not found!",
+        callback(403, {
+          error: "Authentication Failed!",
         });
       }
     });
+    // lookup the user
   } else {
     callback(404, {
       error: "Requested User was not found!",
