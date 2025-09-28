@@ -99,7 +99,49 @@ handler._token.post = (requestProperities, callback) => {
     });
   }
 };
-handler._token.put = (requestProperities, callback) => {};
+handler._token.put = (requestProperities, callback) => {
+  const id =
+    typeof requestProperities.body.id === "string" &&
+    requestProperities.body.id.trim().length === 20
+      ? requestProperities.body.id
+      : false;
+
+  const extend =
+    typeof requestProperities.body.extend === "boolean" &&
+    requestProperities.body.extend === true
+      ? true
+      : false;
+
+  if (id && extend) {
+    data.read("tokens", id, (err, tokenData) => {
+      let tokenObject = parseJSON(tokenData);
+      if (tokenObject.expires > Date.now()) {
+        tokenObject.expires = Date.now() + 60 * 60 * 1000;
+
+        // store the updated token
+        data.update("tokens", id, tokenObject, (err) => {
+          if (!err) {
+            callback(200, {
+              message: "token time extended!",
+            });
+          } else {
+            callback(500, {
+              error: "There was a server side error",
+            });
+          }
+        });
+      } else {
+        callback(400, {
+          error: "Token already expires!",
+        });
+      }
+    });
+  } else {
+    callback(400, {
+      error: "There is a problem in your request!",
+    });
+  }
+};
 handler._token.delete = (requestProperities, callback) => {
   // check phone number is valid or not
 };
