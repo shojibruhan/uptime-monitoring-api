@@ -43,7 +43,7 @@ utilities.createRandomString = (strLength) => {
   if (length) {
     let possibleCharecters = "abcdefghijklmnopqrstuvwxyz0123456789";
     let output = "";
-    for (let i = 0; i <= length; i++) {
+    for (let i = 1; i <= length; i++) {
       let randomCharecter = possibleCharecters.charAt(
         Math.floor(Math.random() * possibleCharecters.length)
       );

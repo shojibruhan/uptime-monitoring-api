@@ -28,7 +28,29 @@ handler.tokenHandler = (requestProperities, callback) => {
 handler._token = {};
 
 handler._token.get = (requestProperities, callback) => {
-  // check phone number is valid or not
+  // check id  is valid or not
+  const id =
+    typeof requestProperities.queryStringObject.id === "string" &&
+    requestProperities.queryStringObject.id.trim().length === 20
+      ? requestProperities.queryStringObject.id
+      : false;
+  if (id) {
+    // lookup the Token
+    data.read("tokens", id, (err, tokenData) => {
+      const token = { ...parseJSON(tokenData) };
+      if (!err && token) {
+        callback(200, token);
+      } else {
+        callback(404, {
+          error: `Requested Token was not found! ${err}`,
+        });
+      }
+    });
+  } else {
+    callback(404, {
+      error: `Requested Token was not found! ${id}`,
+    });
+  }
 };
 handler._token.post = (requestProperities, callback) => {
   const phone =
