@@ -158,35 +158,48 @@ handler._user.put = (requestProperities, callback) => {
 
   if (phone) {
     if (firstName || lastName || password) {
-      // lookup the user
-      data.read("users", phone, (err, uData) => {
-        const userData = { ...parseJSON(uData) };
-        if (!err && userData) {
-          if (firstName) {
-            userData.firstName = firstName;
-          }
-          if (lastName) {
-            userData.lastName = lastName;
-          }
-          if (password) {
-            userData.password = hash(password);
-          }
+      const token =
+        typeof requestProperities.headers.token === "string"
+          ? requestProperities.headers.token
+          : false;
 
-          // update to database
-          data.updata("users", phone, userData, (err) => {
-            if (!err) {
-              callback(200, {
-                message: "User data updated successfully!",
+      tokenHandler._token.varify(token, phone, (tokenId) => {
+        if (tokenId) {
+          // lookup the user
+          data.read("users", phone, (err, uData) => {
+            const userData = { ...parseJSON(uData) };
+            if (!err && userData) {
+              if (firstName) {
+                userData.firstName = firstName;
+              }
+              if (lastName) {
+                userData.lastName = lastName;
+              }
+              if (password) {
+                userData.password = hash(password);
+              }
+
+              // update to database
+              data.update("users", phone, userData, (err) => {
+                if (!err) {
+                  callback(200, {
+                    message: "User data updated successfully!",
+                  });
+                } else {
+                  callback(500, {
+                    error: "There is a problem in server site ! ",
+                  });
+                }
               });
             } else {
-              callback(500, {
-                error: "There is a problem in server site ! ",
+              callback(400, {
+                error: "There is a problem in your request! ",
               });
             }
           });
         } else {
-          callback(400, {
-            error: "There is a problem in your request! ",
+          callback(403, {
+            error: "Authentication Failed!",
           });
         }
       });
@@ -209,13 +222,26 @@ handler._user.delete = (requestProperities, callback) => {
       ? requestProperities.queryStringObject.phone
       : false;
   if (phone) {
-    // lookup the user
-    data.read("users", phone, (err, userData) => {
-      if (!err && userData) {
-        data.delete("users", phone, (err) => {
-          if (!err) {
-            callback(200, {
-              message: "User was successfully deleted!",
+    // varify token
+    const token =
+      typeof requestProperities.headers.token === "string"
+        ? requestProperities.headers.token
+        : false;
+
+    tokenHandler._token.varify(token, phone, (tokenId) => {
+      if (tokenId) {
+        data.read("users", phone, (err, userData) => {
+          if (!err && userData) {
+            data.delete("users", phone, (err) => {
+              if (!err) {
+                callback(200, {
+                  message: "User was successfully deleted!",
+                });
+              } else {
+                callback(500, {
+                  error: "There is a problem in Server! ",
+                });
+              }
             });
           } else {
             callback(500, {
@@ -224,11 +250,12 @@ handler._user.delete = (requestProperities, callback) => {
           }
         });
       } else {
-        callback(500, {
-          error: "There is a problem in Server! ",
+        callback(403, {
+          error: "Authentication Failed!",
         });
       }
     });
+    // lookup the user
   } else {
     callback(400, {
       error: "There is a problem in your request! ",
