@@ -1,1 +1,7 @@
-{"firstName":"Random","lastName":"Guy","phone":"01916960100","password":"9e4a9bb91dd36ebeb665beb2d413b7b1f6d0876f37b238b797415233ad05a749","tosAgreement":true}
+{
+  "firstName": "Random",
+  "lastName": "Guy",
+  "phone": "01916960100",
+  "password": "9e4a9bb91dd36ebeb665beb2d413b7b1f6d0876f37b238b797415233ad05a749",
+  "tosAgreement": true
+}

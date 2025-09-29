@@ -281,6 +281,96 @@ handler._check.put = (requestProperities, callback) => {
     });
   }
 };
-handler._check.delete = (requestProperities, callback) => {};
+handler._check.delete = (requestProperities, callback) => {
+  // check id  is valid or not
+  const id =
+    typeof requestProperities.queryStringObject.id === "string" &&
+    requestProperities.queryStringObject.id.trim().length === 20
+      ? requestProperities.queryStringObject.id
+      : false;
+
+  if (id) {
+    // lookup the checks
+    data.read("checks", id, (err, checkData) => {
+      if (!err && checkData) {
+        // varify token
+        const token =
+          typeof requestProperities.headers.token === "string"
+            ? requestProperities.headers.token
+            : false;
+        const checkDataJson = parseJSON(checkData);
+        const userPhone = checkDataJson.userPhone;
+        tokenHandler._token.varify(token, userPhone, (tokenIsValid) => {
+          if (tokenIsValid) {
+            // delete the check data
+            data.delete("checks", id, (err) => {
+              if (!err) {
+                data.read("users", userPhone, (err, userData) => {
+                  let userObject = parseJSON(userData);
+                  if (!err && userData) {
+                    let userChecks =
+                      typeof userObject.checks === "object" &&
+                      userObject.checks instanceof Array
+                        ? userObject.checks
+                        : [];
+
+                    // remove the delete check id from user's list of checks
+                    let checkPosition = userChecks.indexOf(id);
+                    if (checkPosition > -1) {
+                      userChecks.splice(checkPosition, 1);
+                      // receive the user data
+                      userObject.checks = userChecks;
+                      data.update(
+                        "users",
+                        userObject.phone,
+                        userObject,
+                        (err) => {
+                          if (!err) {
+                            callback(200, {
+                              message: `Successfully deleted!`,
+                            });
+                          } else {
+                            callback(500, {
+                              error: `There was a problem in the sever site!`,
+                            });
+                          }
+                        }
+                      );
+                    } else {
+                      callback(500, {
+                        error: `The check id that you are trying to delete is not found in user!`,
+                      });
+                    }
+                  } else {
+                    callback(500, {
+                      error: `There was a problem in the sever site!`,
+                    });
+                  }
+                });
+              } else {
+                callback(500, {
+                  error: `There was a problem in the sever site!`,
+                });
+              }
+            });
+            callback(200, checkDataJson);
+          } else {
+            callback(500, {
+              error: `Autentication Failure!`,
+            });
+          }
+        });
+      } else {
+        callback(403, {
+          error: `There was a problem in the sever site!`,
+        });
+      }
+    });
+  } else {
+    callback(400, {
+      error: `You have a problem in your request!`,
+    });
+  }
+};
 
 module.exports = handler;
