@@ -14,11 +14,13 @@ environments.staging = {
   port: 3000,
   envName: "staging",
   secretKey: "abcdefgh",
+  maxChecks: 5,
 };
 environments.production = {
   port: 4000,
   envName: "production",
   secretKey: "stuvuvwxyz",
+  maxChecks: 5,
 };
 
 // determine which environment was passed
