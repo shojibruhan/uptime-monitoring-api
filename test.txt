@@ -1,0 +1,16 @@
+// Create token
+{
+    "phone": "01916960100",
+    "password": "12345678"
+}
+
+
+// check update
+{
+  "id": "chf266hrahastwgj7nnz00",
+  "protocol": "http",
+  "url": "google.com",
+  "method": "GET",
+  "successCodes": [200, 201],
+  "timeOutSeconds": 2
+}

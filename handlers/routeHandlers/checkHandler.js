@@ -148,13 +148,13 @@ handler._check.post = (requestProperities, callback) => {
                           callback(200, checkObject);
                         } else {
                           callback(500, {
-                            error: `There was a problem in the sever site!`,
+                            error: `There was a problem in the sever site! ${err}`,
                           });
                         }
                       });
                     } else {
                       callback(500, {
-                        error: `There was a problem in the sever site!`,
+                        error: `There was a problem in the sever site! Success: ${err}`,
                       });
                     }
                   });
@@ -183,11 +183,104 @@ handler._check.post = (requestProperities, callback) => {
     });
   } else {
     callback(400, {
-      error: `You have a proble in your request!`,
+      error: `You have a problem in your request!`,
     });
   }
 };
-handler._check.put = (requestProperities, callback) => {};
+handler._check.put = (requestProperities, callback) => {
+  const id =
+    typeof requestProperities.body.id === "string" &&
+    requestProperities.body.id.trim().length === 20
+      ? requestProperities.body.id
+      : false;
+
+  // validate input
+  let protocol =
+    typeof requestProperities.body.protocol === "string" &&
+    ["http", "https"].indexOf(requestProperities.body.protocol) > -1
+      ? requestProperities.body.protocol
+      : false;
+
+  let url =
+    typeof requestProperities.body.url === "string" &&
+    requestProperities.body.url.trim().length > 0
+      ? requestProperities.body.url
+      : false;
+
+  let method =
+    typeof requestProperities.body.method === "string" &&
+    ["GET", "POST", "PUT", "DELETE"].indexOf(requestProperities.body.method) >
+      -1
+      ? requestProperities.body.method
+      : false;
+
+  let successCodes =
+    typeof requestProperities.body.successCodes === "object" &&
+    requestProperities.body.successCodes instanceof Array
+      ? requestProperities.body.successCodes
+      : false;
+  let timeOutSeconds =
+    typeof requestProperities.body.timeOutSeconds === "number" &&
+    requestProperities.body.timeOutSeconds % 1 === 0 &&
+    requestProperities.body.timeOutSeconds >= 1 &&
+    requestProperities.body.timeOutSeconds <= 5
+      ? requestProperities.body.timeOutSeconds
+      : false;
+
+  if (id) {
+    if (protocol || url || method || successCodes || timeOutSeconds) {
+      data.read("checks", id, (err, checkData) => {
+        if (!err && checkData) {
+          let checkObject = parseJSON(checkData);
+          const userPhone = checkObject.userPhone;
+          const token =
+            typeof requestProperities.headers.token === "string"
+              ? requestProperities.headers.token
+              : false;
+
+          tokenHandler._token.varify(token, userPhone, (tokenIsValid) => {
+            if (tokenIsValid) {
+              if (protocol) checkObject.protocol = protocol;
+              if (url) checkObject.url = url;
+              if (method) checkObject.method = method;
+              if (successCodes) checkObject.successCodes = successCodes;
+              if (timeOutSeconds) checkObject.timeOutSeconds = timeOutSeconds;
+
+              // store the checkObject
+              data.update("checks", id, checkObject, (err) => {
+                if (!err) {
+                  callback(200, {
+                    message: "Successfull",
+                  });
+                } else {
+                  callback(500, {
+                    error: `There was a problem in server site! ${err}`,
+                  });
+                }
+              });
+            } else {
+              callback(403, {
+                error: `Authentication error`,
+              });
+            }
+          });
+        } else {
+          callback(500, {
+            error: `There was a problem in server site! Error: ${err}`,
+          });
+        }
+      });
+    } else {
+      callback(400, {
+        error: `You must provide at least one field to update!`,
+      });
+    }
+  } else {
+    callback(400, {
+      error: `You have a problem in your request`,
+    });
+  }
+};
 handler._check.delete = (requestProperities, callback) => {};
 
 module.exports = handler;
