@@ -25,7 +25,46 @@ handler.checkHandler = (requestProperities, callback) => {
 
 handler._check = {};
 
-handler._check.get = (requestProperities, callback) => {};
+handler._check.get = (requestProperities, callback) => {
+  // check id  is valid or not
+  const id =
+    typeof requestProperities.queryStringObject.id === "string" &&
+    requestProperities.queryStringObject.id.trim().length === 20
+      ? requestProperities.queryStringObject.id
+      : false;
+
+  if (id) {
+    // lookup the checks
+    data.read("checks", id, (err, checkData) => {
+      if (!err && checkData) {
+        // varify token
+        const token =
+          typeof requestProperities.headers.token === "string"
+            ? requestProperities.headers.token
+            : false;
+        const checkDataJson = parseJSON(checkData);
+        const userPhone = checkDataJson.userPhone;
+        tokenHandler._token.varify(token, userPhone, (tokenIsValid) => {
+          if (tokenIsValid) {
+            callback(200, checkDataJson);
+          } else {
+            callback(500, {
+              error: `Autentication Failure!`,
+            });
+          }
+        });
+      } else {
+        callback(403, {
+          error: `There was a problem in the sever site!`,
+        });
+      }
+    });
+  } else {
+    callback(400, {
+      error: `You have a proble in your request!`,
+    });
+  }
+};
 handler._check.post = (requestProperities, callback) => {
   // validate input
   let protocol =
