@@ -1,0 +1,9 @@
+{
+  "id": "fzgdtfumg25korftb0x1",
+  "userPhone": "01916960100",
+  "protocol": "http",
+  "url": "google.com",
+  "method": "GET",
+  "successCodes": [200, 201],
+  "timeOutSeconds": 2
+}
