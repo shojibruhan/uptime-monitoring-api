@@ -15,12 +15,22 @@ environments.staging = {
   envName: "staging",
   secretKey: "abcdefgh",
   maxChecks: 5,
+  twilio: {
+    fromPhone: "",
+    accountSid: "",
+    authToken: "",
+  },
 };
 environments.production = {
   port: 4000,
   envName: "production",
   secretKey: "stuvuvwxyz",
   maxChecks: 5,
+  twilio: {
+    fromPhone: "",
+    accountSid: "",
+    authToken: "",
+  },
 };
 
 // determine which environment was passed
